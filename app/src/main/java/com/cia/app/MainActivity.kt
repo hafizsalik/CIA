@@ -107,13 +107,22 @@ private fun CiaApp() {
     }
 
     Scaffold(
-        bottomBar = {
-            if (!showNewParty) {
-                NavigationBar {
-                    tabs.forEachIndexed { i, label ->
-                        NavigationBarItem(selected = tab == i, onClick = { tab = i },
-                            icon = { Icon(imageVector = listOf(Icons.Filled.Home, Icons.Filled.People, Icons.Filled.AccountBalanceWallet, Icons.Filled.BarChart, Icons.Filled.ReceiptLong, Icons.Filled.Email, Icons.Filled.Settings)[i], contentDescription = label) },
-                            label = { Text(label, fontSize = 10.sp) })
+        topBar = {
+            if (tab != 0 && !showNewParty) {
+                Surface(color = Color.White, shadowElevation = 2.dp) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        tabs.forEachIndexed { i, label ->
+                            TextButton(
+                                onClick = { tab = i },
+                                colors = ButtonDefaults.textButtonColors(contentColor = if (tab == i) Color(0xFF152F8C) else Color(0xFF707070))
+                            ) {
+                                Text(label, fontSize = 12.sp, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal)
+                            }
+                        }
                     }
                 }
             }
@@ -124,7 +133,7 @@ private fun CiaApp() {
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             if (tab == 0) {
-                HomeScreen(accounts, txs, { showTypePicker = true }, { tab = 4 }, { tab = 1 }, { tab = 2 }, { tab = 3 })
+                HomeScreen(accounts, txs, { showTypePicker = true }, { tab = 4 }, { tab = 1 }, { tab = 2 }, { tab = 3 }, { tab = 5 })
             } else {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
                     when (tab) {
@@ -172,7 +181,7 @@ private fun Heading(title: String, subtitle: String? = null) {
 @Composable
 private fun HomeScreen(
     accounts: List<AccountEntity>, txs: List<TransactionEntity>, add: () -> Unit,
-    all: () -> Unit, people: () -> Unit, openAccounts: () -> Unit, reports: () -> Unit
+    all: () -> Unit, people: () -> Unit, openAccounts: () -> Unit, reports: () -> Unit, openSms: () -> Unit
 ) {
     var innerTab by rememberSaveable { mutableIntStateOf(0) }
     var period by rememberSaveable { mutableIntStateOf(0) }
@@ -211,6 +220,7 @@ private fun HomeScreen(
                     Text("دفتر حساب و کتاب", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Text("برای تغییر دفتر حساب کلیک کنید", color = Color.White.copy(alpha = .65f), fontSize = 10.sp)
                 }
+                IconButton(onClick = openSms) { Icon(Icons.Filled.Email, contentDescription = "پیامک‌ها", tint = Color.White.copy(alpha = .85f)) }
                 IconButton(onClick = reports) { Icon(Icons.Filled.BarChart, contentDescription = "گزارش‌ها", tint = Color.White) }
                 IconButton(onClick = all) { Icon(Icons.Filled.ReceiptLong, contentDescription = "تراکنش‌ها", tint = Color.White) }
             }
@@ -245,6 +255,13 @@ private fun HomeScreen(
                             Text("طلبکارم", color = Color(0xFFCF0202), fontSize = 11.sp)
                             Text(money(receivableTotal), color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         }
+                    }
+                    val statusTotal = payableTotal + receivableTotal
+                    val payableShare = if (statusTotal == 0L) 1f else payableTotal.toFloat().coerceAtLeast(0.01f)
+                    val receivableShare = if (statusTotal == 0L) 1f else receivableTotal.toFloat().coerceAtLeast(0.01f)
+                    Row(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color(0xFFECEEF4))) {
+                        Box(Modifier.weight(payableShare).fillMaxHeight().background(Color(0xFF00A105)))
+                        Box(Modifier.weight(receivableShare).fillMaxHeight().background(Color(0xFFCF0202)))
                     }
                 }
             }

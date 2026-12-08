@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "رقم سیا | دفتر حساب شخصی",
+  "short_name": "رقم سیا",
+  "description": "دفتر حساب و کتاب شخصی، با ذخیره‌سازی آفلاین روی دستگاه",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#152f8c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
